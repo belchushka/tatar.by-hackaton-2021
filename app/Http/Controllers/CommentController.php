@@ -14,12 +14,12 @@ class CommentController extends Controller
         $text = $request->get("text");
         $course_id = $request->get("course_id");
         $comment = Comment::create([
+            "user_id"=>$user->id,
             "text"=>$text
         ]);
 
-        $user->comments()->save($comment);
 
-        Course::find($course_id)->comments()->save($comment);
+        Course::find($course_id)->comments()->associate($comment);
 
     }
 }

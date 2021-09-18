@@ -9,6 +9,7 @@ use App\Models\Listening;
 use App\Models\Question;
 use App\Models\Section;
 use App\Models\Test;
+use App\Models\Video;
 use Illuminate\Http\Request;
 
 class CourseController extends Controller
@@ -47,48 +48,61 @@ class CourseController extends Controller
         ]);
         foreach ($sections as $section){
             $sect = Section::create([
+                "course_id"=>$course->id,
                "name"=>$section->name,
                 "description"=>$section->description
             ]);
 
-            $course->sections()->save($sect);
+            $video = $sect->file("video");
+            $video_name = $video->getClientOriginalName();
+            $src = public_path("media/videos/");
+            $video->moveUploadedFile($src, $video_name);
+
+            $video = Video::create([
+                "section_id"=>$sect->id,
+                "src"=>$src.$video_name
+            ]);
+
+
 
             $tests = $sect->tests;
 
             foreach ($tests as $test){
                 $test = Test::create([
+                    "section_id"=>$sect->id,
                     "name"=>$test->name,
                 ]);
-
-                $sect->tests()->save($test);
 
                 $questions = $test->questions;
 
                 foreach ($questions as $question){
                     if($question->type){
                         $quest_arr = [
+                            "test_id"=>$test->id,
                           "answer"=>$question->answer,
                           "type"=>true
                         ];
                     }else {
                         $quest_arr = [
+                            "test_id"=>$test->id,
                             "answer" => $question->answer,
                             "type" => false,
                             "variants" => $question->variants
                         ];
                     }
                     $quest = Question::create($quest_arr);
-                    $test->questions()->save($quest);
+
                 }
             }
             $listenings = $sect->listenings;
 
             foreach ($listenings as $listening){
                 $listen = Listening::create([
-                   "text_to_generate" => $listening->text_to_generate,
+                    "section_id"=>$sect->id,
+                    "text_to_generate" => $listening->text_to_generate,
                 ]);
 
-                $sect->listenings()->save($listen);
+
             }
         }
     }

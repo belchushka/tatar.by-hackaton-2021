@@ -31,6 +31,7 @@ class CreateCourseRequest extends FormRequest
             "course_cost"=>["required"],
             "course_key_words"=>["required"],
             "sections"=>["required","array","min:3"],
+
         ];
     }
 

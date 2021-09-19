@@ -26,13 +26,12 @@ class CreateCourseRequest extends FormRequest
     public function rules()
     {
         return [
-            "course_name"=>["required","unique:course,name"],
+            "course_name"=>["required","unique:courses,name"],
             "course_description"=>["required","max:255"],
-            "course_cost"=>["required"],
             "course_key_words"=>["required"],
-            "sections"=>["required","array","min:3"],
+            "sections"=>["required","array",
 
-        ];
+        ]];
     }
 
     protected function failedValidation(Validator $validator)
